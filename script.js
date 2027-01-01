@@ -2,9 +2,9 @@ const searchForm = document.querySelector('.search-form');
 const buttons = document.querySelectorAll('.pill');
 
 buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-
-        buttons.forEach((b) => b.classList.remove("active"))
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        buttons.forEach((b) => b.classList.remove("active"));
 
         const city = btn.innerText;
         weatherData(city);
@@ -49,7 +49,11 @@ async function weatherData(searchInput) {
     const firstResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchInput}&count=1&language=en&format=json`);
     const firstData = await firstResponse.json();
 
-    // console.log(firstData.results[0].name);
+    if (!firstData.results || firstData.results.length === 0) {
+        alert(`City "${searchInput}" not found. Please try another city.`);
+        return;
+    }
+
     const latitude = firstData.results[0].latitude;
     const longitude = firstData.results[0].longitude;
     syncActivePill(firstData.results[0].name);
@@ -147,6 +151,17 @@ function sunriseAndSunset(secondData) {
 
     const daylight = document.querySelector('.card-pill');
     daylight.innerText = `${hours}h ${minutes}m daylight`;
+
+    const currentDate = new Date(secondData.current.time);
+    let progress = (currentDate - sunriseDate) / (sunsetDate - sunriseDate);
+    progress = Math.max(0, Math.min(1, progress));
+
+    const angle = -180 + progress * 180;
+    const sunMarker = document.querySelector(".sun-marker");
+    sunMarker.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translate(90px) rotate(${-angle}deg)`;
+
+    const isNight = currentDate < sunriseDate || currentDate > sunsetDate;
+    sunMarker.style.opacity = isNight ? "0.4" : "1"
 }
 
 function humidity(secondData) {
@@ -154,7 +169,7 @@ function humidity(secondData) {
     const dewPoint = Math.round(secondData.current.dew_point_2m);
 
     const humidityBlock = document.querySelector('.humidity');
-    humidityBlock.innerHTML = `<p class="metric-big">${humid}<span class="unit-small">%</span></p>`;
+    humidityBlock.innerHTML = `${humid}<span class="unit-small">%</span>`;
 
     const dewPointBlock = document.querySelector('.metric-note');
     dewPointBlock.innerText = `Dew point is ${dewPoint}°C right now`;
@@ -198,7 +213,7 @@ function windSpeed(secondData) {
     const windDirection = document.querySelector('#windDirection');
     const windSpeed = document.querySelector('.windSpeed');
 
-    windSpeed.innerHTML = `<p class="metric-big windSpeed">${windSpeedKmph} <span class="unit-small">km/h</span></p>`;
+    windSpeed.innerHTML = `${windSpeedKmph} <span class="unit-small">km/h</span>`;
     windDirection.innerText = `${getWindDirection(windDirectionDeg)} • ${windDirectionDeg}°`;
 
     const windGustBar = document.querySelector(".wind-bar");
@@ -249,7 +264,7 @@ function visibilityBlock(secondData) {
     const visibilityDescription = document.querySelector('#visibility-description');
     const visibilityDots = document.querySelectorAll('.v-dot');
 
-    visibility.innerHTML = `<p id="visibility" class="metric-big">${visKmText} <span class="unit-small">km</span></p>`;
+    visibility.innerHTML = `${visKmText} <span class="unit-small">km</span>`;
 
     let stateClass = "good";
     if (visKmNum >= 8) {
@@ -340,7 +355,7 @@ function nextFiveDaysOutlook(secondData) {
         descEl.innerText = tempData.label;
 
         // Tempreture
-        tempsEl.innerHTML = `<span class="f-temps"><strong>${curr_max}°</strong> / ${curr_min}°</span>`;
+        tempsEl.innerHTML = `<strong>${Math.round(curr_max)}°</strong> / ${Math.round(curr_min)}°`;
     })
 }
 
