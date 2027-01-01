@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherVista – Smart Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+</head>
+<body>
+  <!-- Ambient Background Glows -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <main class="dashboard">
+    <!-- Top Navigation & Search -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo-box">⛅</div>
+        <div>
+          <h1>WeatherVista</h1>
+          <span class="tagline">Real-time Atmospheric Insights</span>
+        </div>
+      </div>
+
+      <div class="search-wrapper">
+        <form class="search-form" action="#" method="get">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Search city or coordinates..."
+            aria-label="Search city"
+            id="search-input"
+          />
+          <button type="submit">Search</button>
+        </form>
+
+        <nav class="quick-cities" aria-label="Popular cities">
+          <a href="#" class="pill">Dehradun</a>
+          <a href="#" class="pill">New Delhi</a>
+          <a href="#" class="pill">Bengaluru</a>
+          <a href="#" class="pill">Mumbai</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Bento Grid Layout -->
+    <div class="bento-grid">
+      <!-- Primary Hero Card -->
+      <section class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="live-badge"><span class="dot"></span> Live Conditions</span>
+            <h2 class="city">Dehradun, Uttarakhand</h2>
+            <p class="timestamp">Wednesday, 30 Dec 2026 • 4:40 PM IST</p>
+          </div>
+          <div class="unit-toggle" aria-label="Temperature unit">
+            <span class="unit active">°C</span>
+          </div>
+        </div>
+
+        <div class="hero-main">
+          <div class="temp-block">
+            <span class="hero-temp">21°</span>
+            <div class="condition-meta">
+              <p class="condition-title">Clear Sky</p>
+              <p class="feels-like">Feels like 20° • H: 23° L: 11°</p>
+            </div>
+          </div>
+
+          <div class="sun-graphic" aria-hidden="true">
+            <div class="sun-core"></div>
+            <div class="sun-ring"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sunrise & Sunset Arc Card -->
+      <section class="card sun-card">
+        <div class="card-header">
+          <span class="card-title">🌅 Sun Cycle</span>
+          <span class="card-pill">10h 12m daylight</span>
+        </div>
+
+        <div class="sun-arc-container">
+          <div class="sun-arc">
+            <div class="sun-marker" title="Current sun position">☀️</div>
+          </div>
+        </div>
+
+        <div class="sun-footer">
+          <div class="sun-point">
+            <span class="label">Sunrise</span>
+            <strong id="sunrise-time" class="time">07:12 AM</strong>
+          </div>
+          <div class="sun-point right">
+            <span class="label">Sunset</span>
+            <strong id="sunset-time" class="time">05:24 PM</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Humidity Card -->
+      <article class="card metric-card">
+        <div class="card-header">
+          <span class="card-title">💧 Humidity</span>
+          <span class="status-tag good">Optimal</span>
+        </div>
+        <p class="metric-big humidity">80<span class="unit-small">%</span></p>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" style="width: 48%"></div>
+        </div>
+        <p class="metric-note">Dew point is 9°C right now</p>
+      </article>
+
+      <!-- Wind Speed Card -->
+      <article class="card metric-card">
+        <div class="card-header">
+          <span class="card-title">💨 Wind</span>
+          <span id="windDirection" class="status-tag">NW • 315°</span>
+        </div>
+        <p class="metric-big windSpeed">12 <span class="unit-small">km/h</span></p>
+        <div class="wind-bar">
+          <span id="windLabel">Light Breeze</span>
+          <span >Gusts 18 km/h</span>
+        </div>
+        <p id="windDescription" class="metric-note">Calm conditions across the valley</p>
+      </article>
+
+      <!-- Visibility Card -->
+      <article class="card metric-card">
+        <div class="card-header">
+          <span class="card-title">👁️ Visibility</span>
+          <span id="visibility-status" class="status-tag good">Clear</span>
+        </div>
+        <p id="visibility" class="metric-big">10.0 <span class="unit-small">km</span></p>
+        <div class="visibility-dots" aria-hidden="true">
+          <span class="v-dot filled"></span>
+          <span class="v-dot filled"></span>
+          <span class="v-dot filled"></span>
+          <span class="v-dot filled"></span>
+          <span class="v-dot filled"></span>
+        </div>
+        <p id="visibility-description" class="metric-note">Unobstructed view up to 10 km</p>
+      </article>
+
+      <!-- 5-Day Forecast Strip -->
+      <section class="card forecast-card">
+        <div class="card-header">
+          <span class="card-title">📅 5-Day Outlook</span>
+          <span class="metric-note">Daily highs & lows</span>
+        </div>
+
+        <div class="forecast-list">
+          <div class="forecast-item active">
+            <span class="day">Today</span>
+            <span class="f-icon">☀️</span>
+            <span class="f-desc">Clear</span>
+            <span class="f-temps"><strong>23°</strong> / 11°</span>
+          </div>
+          <div class="forecast-item">
+            <span class="day">Thu</span>
+            <span class="f-icon">⛅</span>
+            <span class="f-desc">Partly Cloudy</span>
+            <span class="f-temps"><strong>22°</strong> / 10°</span>
+          </div>
+          <div class="forecast-item">
+            <span class="day">Fri</span>
+            <span class="f-icon">☀️</span>
+            <span class="f-desc">Sunny</span>
+            <span class="f-temps"><strong>24°</strong> / 12°</span>
+          </div>
+          <div class="forecast-item">
+            <span class="day">Sat</span>
+            <span class="f-icon">🌦️</span>
+            <span class="f-desc">Light Rain</span>
+            <span class="f-temps"><strong>19°</strong> / 10°</span>
+          </div>
+          <div class="forecast-item">
+            <span class="day">Sun</span>
+            <span class="f-icon">☀️</span>
+            <span class="f-desc">Clear Sky</span>
+            <span class="f-temps"><strong>21°</strong> / 9°</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
